@@ -1,8 +1,8 @@
 {
   "name": "imagegen",
-  "version": "0.2.4",
-  "description": "Generate or edit images (logos, icons, social cards, mockups) through Codex CLI's built-in $imagegen skill on the user's ChatGPT login, with an SVG or prompt fallback when Codex isn't available.",
-  "author": { "name": "Jerry Boonstra", "url": "https://github.com/jerrydboonstra" },
+  "version": "0.3.0",
+  "description": "Generate or edit images (logos, icons, social cards, mockups) through Codex CLI's built-in $imagegen skill on the user's ChatGPT login, with an SVG or prompt fallback when Codex isn't available. /imagegen:kit makes a repo's brand set in one of five styles.",
+  "author": { "name": "Jerry D. Boonstra", "url": "https://github.com/jerrydboonstra" },
   "license": "MIT",
   "keywords": ["images", "codex", "logo", "imagegen"]
 }
