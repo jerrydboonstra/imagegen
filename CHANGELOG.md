@@ -1,5 +1,12 @@
 # imagegen changelog
 
+## 0.3.0 (2026-11-27)
+
+- **`/imagegen:kit <style>` makes a repo's brand set in one style.** It writes a 1024x1024 logo, 48 px and 32 px favicons, a 1280x640 social card and a 1280x320 README banner to `./brand/`, with a recipe for each generated image, and says whether the logo still reads at 48 px and 32 px, judged by the same rule. A favicon that would come out faint has its mark made lighter or darker, while its background stays as faint as it was, and `favicon-check` judges both favicons as written. `logo.png`, the social card and the banner are unchanged.
+- **Five styles, seven palettes.** `fine-stipple`, `night-pointillist`, `silk-and-script`, `drop-cloth-splatter` and `type-card` (its letters are set in a real font, so the model draws no text); `--palette 1` to `7` changes the colours, and `--title` and `--subtitle` set the words.
+- **A gallery of all five styles.** `docs/gallery.md` shows two full kits in each style, every image with its recipe and each favicon at actual size and three times larger, linked from a strip of logos at the top of the README.
+- **A "Logo made with imagegen" tile for the foot of your README.** It comes in light and dark, and `docs/built-with.md` has the snippet to paste.
+
 ## 0.2.4 (2026-11-17)
 
 - The README shows a CI badge and an MIT license badge under its title.

@@ -8,13 +8,18 @@ permissions:
   contents: read
 jobs:
   tests:
+    if: github.repository == 'jerrydboonstra/imagegen'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
       - run: python3 -m pip install pillow
       - run: bash tests/box-guarantee.sh
       - run: bash tests/box-guarantee-nopillow.sh
       - run: bash tests/doctor.sh
+      - run: bash tests/kit.sh
+      - run: bash tests/gallery.sh
+      - run: bash tests/unit-built-with.sh

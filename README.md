@@ -4,11 +4,23 @@
 # imagegen
 
 [![CI](https://github.com/jerrydboonstra/imagegen/actions/workflows/tests.yml/badge.svg)](https://github.com/jerrydboonstra/imagegen/actions/workflows/tests.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![neckbeard: 0.2.4 · read in full](https://img.shields.io/badge/neckbeard-0.2.4%20%C2%B7%20read%20in%20full-brightgreen?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPG1hc2sgaWQ9Im0iPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik02LjYgOC4yIDEwLjkgOS42IDEwLjYgMTAuNiA2LjMgOS4yWiBNMTcuNCA4LjIgMTMuMSA5LjYgMTMuNCAxMC42IDE3LjcgOS4yWiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjgiIHk9IjExLjEiIHdpZHRoPSIyLjIiIGhlaWdodD0iMS4xIiBmaWxsPSIjMDAwIi8%2BPHJlY3QgeD0iMTMuOCIgeT0iMTEuMSIgd2lkdGg9IjIuMiIgaGVpZ2h0PSIxLjEiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS44IDE2LjIgQzExIDE1LjQgMTMgMTUuNCAxNC4yIDE2LjIgTDEzLjkgMTYuOSBDMTIuOCAxNi4zIDExLjIgMTYuMyAxMC4xIDE2LjlaIiBmaWxsPSIjMDAwIi8%2BPC9tYXNrPjxnIG1hc2s9InVybCgjbSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjciIGN5PSI3LjIiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjEwLjMiIGN5PSI0LjYiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjEzLjciIGN5PSI0LjYiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjE3IiBjeT0iNy4yIiByPSIzLjQiLz48ZWxsaXBzZSBjeD0iMTIiIGN5PSIxMC41IiByeD0iNi44IiByeT0iNi44Ii8%2BPHBhdGggZD0iTTQuNiAxMS41IEM0LjIgMTYgNS44IDE5LjYgOC4yIDIxLjQgTDkuNiAyMyAxMSAyMiAxMiAyMy42IDEzIDIyIDE0LjQgMjMgMTUuOCAyMS40IEMxOC4yIDE5LjYgMTkuOCAxNiAxOS40IDExLjUgWiIvPjwvZz48L3N2Zz4%3D)](docs/neckbeard-report.md)
+[![neckbeard: 0.3.0 · read in full](https://img.shields.io/badge/neckbeard-0.3.0%20%C2%B7%20read%20in%20full-brightgreen?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPG1hc2sgaWQ9Im0iPjxyZWN0IHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik02LjYgOC4yIDEwLjkgOS42IDEwLjYgMTAuNiA2LjMgOS4yWiBNMTcuNCA4LjIgMTMuMSA5LjYgMTMuNCAxMC42IDE3LjcgOS4yWiIgZmlsbD0iIzAwMCIvPjxyZWN0IHg9IjgiIHk9IjExLjEiIHdpZHRoPSIyLjIiIGhlaWdodD0iMS4xIiBmaWxsPSIjMDAwIi8%2BPHJlY3QgeD0iMTMuOCIgeT0iMTEuMSIgd2lkdGg9IjIuMiIgaGVpZ2h0PSIxLjEiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS44IDE2LjIgQzExIDE1LjQgMTMgMTUuNCAxNC4yIDE2LjIgTDEzLjkgMTYuOSBDMTIuOCAxNi4zIDExLjIgMTYuMyAxMC4xIDE2LjlaIiBmaWxsPSIjMDAwIi8%2BPC9tYXNrPjxnIG1hc2s9InVybCgjbSkiIGZpbGw9IiNmZmYiPjxjaXJjbGUgY3g9IjciIGN5PSI3LjIiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjEwLjMiIGN5PSI0LjYiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjEzLjciIGN5PSI0LjYiIHI9IjMuNCIvPjxjaXJjbGUgY3g9IjE3IiBjeT0iNy4yIiByPSIzLjQiLz48ZWxsaXBzZSBjeD0iMTIiIGN5PSIxMC41IiByeD0iNi44IiByeT0iNi44Ii8%2BPHBhdGggZD0iTTQuNiAxMS41IEM0LjIgMTYgNS44IDE5LjYgOC4yIDIxLjQgTDkuNiAyMyAxMSAyMiAxMiAyMy42IDEzIDIyIDE0LjQgMjMgMTUuOCAyMS40IEMxOC4yIDE5LjYgMTkuOCAxNiAxOS40IDExLjUgWiIvPjwvZz48L3N2Zz4%3D)](docs/neckbeard-report.md)
 
 **imagegen lets Claude Code make images and edit them the way you edit code: change one part, and the rest stays exactly as it was. It runs on Codex CLI's image generator and your own ChatGPT login, so you stop pasting prompts into ChatGPT and screenshots back.**
 
 What changed in each release: [CHANGELOG.md](./CHANGELOG.md), newest first.
+
+**One command, a whole brand kit, in five styles.** `/imagegen:kit <style>` makes a logo, favicons, a social card and a README banner in one run.
+
+<p align="center">
+<a href="docs/gallery.md#fine-stipple"><img src="docs/gallery/fine-stipple-marrowfen-thumb.webp" alt="fine-stipple: the Marrowfen logo, a grey heron in fine stipple on cream" width="112"></a>
+<a href="docs/gallery.md#night-pointillist"><img src="docs/gallery/night-pointillist-lanternmoth-thumb.webp" alt="night-pointillist: the Lanternmoth logo, a moth in amber and slate dots on charcoal" width="112"></a>
+<a href="docs/gallery.md#silk-and-script"><img src="docs/gallery/silk-and-script-velmora-thumb.webp" alt="silk-and-script: the Velmora logo, a paisley with a gold script V on red silk" width="112"></a>
+<a href="docs/gallery.md#drop-cloth-splatter"><img src="docs/gallery/drop-cloth-splatter-kettlepop-thumb.webp" alt="drop-cloth-splatter: the Kettlepop logo, a brown kettle among paint splats" width="112"></a>
+<a href="docs/gallery.md#type-card"><img src="docs/gallery/type-card-cobblewick-thumb.webp" alt="type-card: the Cobblewick logo, a cream capital C set in type on dark green" width="112"></a>
+</p>
+
+[See all ten kits in the gallery](docs/gallery.md), each image with the recipe that made it.
 
 ## Install
 
@@ -46,6 +58,15 @@ Once you have the image, you usually want to improve it a step at a time, and ea
 - **Makes several images in one go**, each saved under its own name.
 - **Codex keeps its own copy of each image** under `~/.codex/generated_images/<session>/`, which `SKILL.md` names as the place to look.
 - **Falls back to an SVG drawn by hand when Codex is missing**, and tells you what to install.
+
+## Brand kit
+
+**`/imagegen:kit <style>` makes one repo's brand set in one style.** It writes to `./brand/` (or `--out <dir>`).
+
+- **What you get:** a 1024x1024 logo, 48 px and 32 px favicons, a 1280x640 social card and a 1280x320 README banner, with a recipe for each generated image. A favicon that would come out faint has its mark made lighter or darker, while its background stays as faint as it was, and it prints whether both favicons have enough.
+- **Five styles:** `fine-stipple`, `night-pointillist`, `silk-and-script`, `drop-cloth-splatter` and `type-card`. `type-card` sets its letters in a real font on your computer, so the model draws none of its text.
+- **Your choices:** `--palette 1` to `7` changes the colours (`night-pointillist` keeps its amber), and `--title` changes the title, which is the repo's name unless you say otherwise. `--subtitle` adds a second line on `type-card` only.
+- **See it first:** [the gallery](docs/gallery.md) shows two kits in each style, every image with its recipe.
 
 ## How box mode works
 
@@ -121,4 +142,13 @@ The logo at the top of this page was made with imagegen.
 
 ## License
 
-MIT. By Jerry Boonstra. What changed in each release: [CHANGELOG.md](./CHANGELOG.md), newest first.
+MIT. By Jerry D. Boonstra. What changed in each release: [CHANGELOG.md](./CHANGELOG.md), newest first.
+
+<p>
+  <a href="docs/built-with.md">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/built-with-imagegen-dark.svg">
+      <img src="docs/assets/built-with-imagegen-light.svg" alt="Logo made with imagegen" width="148" height="48">
+    </picture>
+  </a>
+</p>
