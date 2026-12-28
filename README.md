@@ -1,5 +1,5 @@
 
-<img src="images/pear.png" alt="A green pear drawn in fine dots, with a red leaf on its stem and four corner marks framing the leaf." width="320">
+<img src="https://jerryboonstra.com/readme/imagegen/pear-v1.png" alt="A green pear drawn in fine dots, with a red leaf on its stem and four corner marks framing the leaf." width="320">
 
 # imagegen
 
@@ -13,11 +13,11 @@ What changed in each release: [CHANGELOG.md](./CHANGELOG.md), newest first.
 **One command, a whole brand kit, in five styles.** `/imagegen:kit <style>` makes a logo, favicons, a social card and a README banner in one run.
 
 <p align="center">
-<a href="docs/gallery.md#fine-stipple"><img src="docs/gallery/fine-stipple-marrowfen-thumb.webp" alt="fine-stipple: the Marrowfen logo, a grey heron in fine stipple on cream" width="112"></a>
-<a href="docs/gallery.md#night-pointillist"><img src="docs/gallery/night-pointillist-lanternmoth-thumb.webp" alt="night-pointillist: the Lanternmoth logo, a moth in amber and slate dots on charcoal" width="112"></a>
-<a href="docs/gallery.md#silk-and-script"><img src="docs/gallery/silk-and-script-velmora-thumb.webp" alt="silk-and-script: the Velmora logo, a paisley with a gold script V on red silk" width="112"></a>
-<a href="docs/gallery.md#drop-cloth-splatter"><img src="docs/gallery/drop-cloth-splatter-kettlepop-thumb.webp" alt="drop-cloth-splatter: the Kettlepop logo, a brown kettle among paint splats" width="112"></a>
-<a href="docs/gallery.md#type-card"><img src="docs/gallery/type-card-cobblewick-thumb.webp" alt="type-card: the Cobblewick logo, a cream capital C set in type on dark green" width="112"></a>
+<a href="docs/gallery.md#fine-stipple"><img src="https://jerryboonstra.com/readme/imagegen/fine-stipple-marrowfen-thumb-v1.webp" alt="fine-stipple: the Marrowfen logo, a grey heron in fine stipple on cream" width="112"></a>
+<a href="docs/gallery.md#night-pointillist"><img src="https://jerryboonstra.com/readme/imagegen/night-pointillist-lanternmoth-thumb-v1.webp" alt="night-pointillist: the Lanternmoth logo, a moth in amber and slate dots on charcoal" width="112"></a>
+<a href="docs/gallery.md#silk-and-script"><img src="https://jerryboonstra.com/readme/imagegen/silk-and-script-velmora-thumb-v1.webp" alt="silk-and-script: the Velmora logo, a paisley with a gold script V on red silk" width="112"></a>
+<a href="docs/gallery.md#drop-cloth-splatter"><img src="https://jerryboonstra.com/readme/imagegen/drop-cloth-splatter-kettlepop-thumb-v1.webp" alt="drop-cloth-splatter: the Kettlepop logo, a brown kettle among paint splats" width="112"></a>
+<a href="docs/gallery.md#type-card"><img src="https://jerryboonstra.com/readme/imagegen/type-card-cobblewick-thumb-v1.webp" alt="type-card: the Cobblewick logo, a cream capital C set in type on dark green" width="112"></a>
 </p>
 
 [See all ten kits in the gallery](docs/gallery.md), each image with the recipe that made it.
@@ -147,8 +147,8 @@ MIT. By Jerry D. Boonstra. What changed in each release: [CHANGELOG.md](./CHANGE
 <p>
   <a href="docs/built-with.md">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/built-with-imagegen-dark.svg">
-      <img src="docs/assets/built-with-imagegen-light.svg" alt="Logo made with imagegen" width="148" height="48">
+      <source media="(prefers-color-scheme: dark)" srcset="https://jerryboonstra.com/readme/imagegen/built-with-imagegen-dark-v1.svg">
+      <img src="https://jerryboonstra.com/readme/imagegen/built-with-imagegen-light-v1.svg" alt="Logo made with imagegen" width="148" height="48">
     </picture>
   </a>
 </p>

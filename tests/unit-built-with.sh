@@ -111,10 +111,10 @@ print("== the README's foot")
 readme = read("README.md")
 head, sep, foot = readme.partition("\n## License\n")
 ok("the tile is nowhere before the License heading, the badge row included", sep and "built-with-imagegen" not in head)
-ok("after the licence line, in picture form, with relative paths, linking to the page", re.search(
+ok("after the licence line, in picture form, with hosted tiles, linking to the page", re.search(
     r'MIT\. By [^\n]*\n\n<p>\s*<a href="docs/built-with\.md">\s*<picture>\s*'
-    r'<source media="\(prefers-color-scheme: dark\)" srcset="docs/assets/built-with-imagegen-dark\.svg">\s*'
-    rf'<img src="docs/assets/built-with-imagegen-light\.svg" alt="{NAME}" width="\d+" height="48">', foot), foot)
+    r'<source media="\(prefers-color-scheme: dark\)" srcset="https://jerryboonstra\.com/readme/imagegen/built-with-imagegen-dark-v1\.svg">\s*'
+    rf'<img src="https://jerryboonstra\.com/readme/imagegen/built-with-imagegen-light-v1\.svg" alt="{NAME}" width="\d+" height="48">', foot), foot)
 
 print(f"{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
