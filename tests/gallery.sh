@@ -8,7 +8,7 @@
 # attribute is shown larger than its file's pixels (a browser scales it up soft, and GitHub strips image-rendering), and a size it
 # can't judge (a percentage, a style) fails; no paragraph of either page holds more than two favicon images, so a favicon row
 # doesn't wrap unevenly on a phone.
-# DOCROOT=<dir> reads another copy of the plugin's README.md and docs/, which is how a mutant is tried. Needs a Python with Pillow,
+# DOCROOT=<dir> reads another copy of the plugin's README.md, docs/ and images/, which is how a mutant is tried. Needs a Python with Pillow,
 # found the way doctor.sh --python finds it; FAILs (exit 1) when there is none. Runs offline. Usage: tests/gallery.sh
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -18,6 +18,7 @@ py=$("$here/skills/imagegen/doctor.sh" --python 2>/dev/null) && [ -n "$py" ] || 
 PYTHONDONTWRITEBYTECODE=1 "$py" - "$root" "$here/skills/kit/kit.py" <<'PY'
 import importlib.util, os, re, sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 root, kitpy = Path(sys.argv[1]), sys.argv[2]
 passed = failed = 0
@@ -40,12 +41,33 @@ ok(f"docs/gallery/ totals {total:,} bytes, at most 2,500,000") if total <= 2_500
 
 img_re = re.compile(r'<img\b[^>]*>', re.I)
 def attr(tag, name):
-    m = re.search(rf'(?<![\w-]){name}=(["\'])(.*?)\1', tag, re.S); return m.group(2) if m else None
+    m = re.search(rf'(?<![\w-]){name}\s*=\s*(["\'])(.*?)\1', tag, re.S | re.I); return m.group(2) if m else None
+
+# Match hosted pictures to their originals once, for both coverage and pixel checks.
+host = "https://jerryboonstra.com/readme/imagegen/"
+sources = [attr(tag, "src") for tag in img_re.findall(pages[readme])]
+for tag in re.findall(r'<source\b[^>]*>', pages[readme], re.I):
+    for candidate in (attr(tag, "srcset") or "").split(","):
+        if candidate.strip(): sources.append(candidate.split()[0])
+hosted, invalid = {}, []
+for src in filter(None, sources):
+    url = urlsplit(src)
+    if url.scheme not in ("http", "https") or not url.hostname or url.hostname.rstrip(".") == "raw.githubusercontent.com":
+        invalid.append(f"relative or raw: {src}")
+    elif src.startswith(host):
+        match = re.fullmatch(r'([^/]+)-v\d+(\.[a-zA-Z0-9]+)', src[len(host):])
+        name = "".join(match.groups()) if match else ""
+        file = next((root / d / name for d in ("images", "docs/gallery", "docs/assets") if (root / d / name).is_file()), None)
+        if file is None: invalid.append(f"no matching file: {src}")
+        else: hosted[src] = file
+ok("README pictures use web addresses and hosted names match files") if not invalid else bad(f"README pictures: {invalid}")
+
 shown, noalt = set(), []
 for p, text in pages.items():
     for tag in img_re.findall(text):
         src = attr(tag, "src")
-        if src and not re.match(r'[a-z]+:', src): shown.add((p.parent / src).resolve())
+        if p == readme and src in hosted: shown.add(hosted[src].resolve())
+        elif src and not re.match(r'[a-z]+:', src): shown.add((p.parent / src).resolve())
         if not (attr(tag, "alt") or "").strip(): noalt.append(f"{p.name}: {src}")
     for alt, src in re.findall(r'!\[([^\]]*)\]\(([^)\s]+)', text):
         if not re.match(r'[a-z]+:', src): shown.add((p.parent / src).resolve())
@@ -109,8 +131,9 @@ upscaled, crowded = [], []
 for p, text in pages.items():
     for tag in img_re.findall(text):
         src = attr(tag, "src")
-        if not src or re.match(r'[a-z]+:', src): continue
-        file = p.parent / re.split(r'[?#]', src)[0]
+        if p == readme and src in hosted: file = hosted[src]
+        elif not src or re.match(r'[a-z]+:', src): continue
+        else: file = p.parent / re.split(r'[?#]', src)[0]
         if not file.is_file(): continue   # the link check above fails a missing file
         if file.suffix.lower() == ".svg": continue   # a vector file scales without loss, and Pillow cannot open one
         if re.search(r'(?<![\w-])style=', tag): upscaled.append(f"{p.name}: {src} is sized by a style, which can't be judged"); continue
