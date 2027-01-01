@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # unit-built-with.sh: the "Logo made with imagegen" tile. Two SVG files other projects' READMEs link to (a light and a dark one),
-# docs/built-with.md with the snippet, and the tile at the foot of this README. An SVG shown as an image may fetch nothing, so the
+# docs/built-with.md with the snippet and its links back to imagegen, and the tile at the foot of this README. An SVG shown as an image may fetch nothing, so the
 # logo is inside each file and the name is drawn as outlines. Runs offline with python3 alone. Usage: tests/unit-built-with.sh
 set -uo pipefail
 cd "$(cd "$(dirname "$0")/.." && pwd)" || { echo "  FAIL  no plugin folder"; exit 1; }
@@ -14,7 +14,7 @@ FILES = {k: f"docs/assets/built-with-imagegen-{k}.svg" for k in ("light", "dark"
 CARD = {"light": ("#ffffff", "#d0d7de"), "dark": ("#161b22", "#30363d")}   # GitHub's own surface and border
 PEAR = "c2c16aa096174d0389a53da75b6e2542f1db940dd365b51f7bb83f38b082ad74"   # sha256 of the 72 px pear in both files
 ACCENT = {"light": "#4a7212", "dark": "#a3c644"}                           # pear green
-RAW = r"https://raw\.githubusercontent\.com/jerrydboonstra/imagegen/imagegen-v\d+\.\d+\.\d+/"
+HOST = "https://jerryboonstra.com/readme/imagegen/"
 passed = failed = 0
 
 
@@ -92,20 +92,39 @@ print("== docs/built-with.md")
 page = read("docs/built-with.md")
 ok("the page is there", page, "missing")
 ok("no URL on main", "/main/" not in page, "a /main/ URL")
-urls = re.findall(RAW + r"[^\"'\s)>]+", page)
-ok("the snippet names the tile files by versioned raw URLs", len(urls) >= 2, urls)
-ok("every raw URL is versioned", len(re.findall(r"raw\.githubusercontent\.com", page)) == len(urls), urls)
+ok("no address on raw.githubusercontent.com", "raw.githubusercontent.com" not in page.lower())
+urls = re.findall(re.escape(HOST) + r"[^\"'\s)>]+", page)
+ok("the snippet names both hosted tiles", len(urls) >= 2, urls)
 for url in urls:
-    rel = re.sub(RAW, "", url)
-    ok(f"{rel} is a tile file in the tree", rel.startswith("docs/assets/") and os.path.isfile(rel), url)
+    match = re.fullmatch(r"([^/]+)-v[0-9]+(\.svg)", url[len(HOST):])
+    rel = "docs/assets/" + "".join(match.groups()) if match else ""
+    ok(f"{url} names a versioned tile in docs/assets/", rel in FILES.values() and os.path.isfile(rel), rel or "no versioned SVG name")
 m = re.search(r"^```html\n(.*?)^```", page, re.S | re.M)
 snippet = m.group(1) if m else ""
 ok("the snippet links to the repo, with a dark source and a sized, named fallback", re.search(
     r'<a href="https://github\.com/jerrydboonstra/imagegen">\s*<picture>\s*'
-    r'<source media="\(prefers-color-scheme: dark\)" srcset="[^"]*-dark\.svg">\s*'
-    rf'<img src="[^"]*-light\.svg" alt="{NAME}" width="\d+" height="48">\s*</picture>\s*</a>', snippet), snippet)
+    rf'<source media="\(prefers-color-scheme: dark\)" srcset="{re.escape(HOST)}built-with-imagegen-dark-v1\.svg">\s*'
+    rf'<img src="{re.escape(HOST)}built-with-imagegen-light-v1\.svg" alt="{NAME}" width="\d+" height="48">\s*</picture>\s*</a>', snippet), snippet)
 width = ET.fromstring(read(FILES["light"])).get("width") if os.path.isfile(FILES["light"]) else None
 ok("the snippet's width is the tile's", width and f'width="{width}"' in snippet, width)
+
+print("== docs/built-with.md links back to imagegen")
+paras = [x for x in re.split(r"\n\s*\n", page.strip()) if x]
+lead = paras[1] if len(paras) > 1 and paras[0].startswith("# ") else ""
+ok("the first paragraph after the title links to ../README.md", "](../README.md)" in lead, lead)
+ok("the last line links back to imagegen", page.rstrip("\n").split("\n")[-1] == "[\u2190 Back to imagegen](../README.md)",
+   page.rstrip("\n").split("\n")[-1])
+targets = re.findall(r"\]\(([^)\s]+)\)", page)
+for want in ("../README.md#set-up-from-zero", "gallery.md"):
+    ok(f"the page links to {want}", want in targets, targets)
+for t in sorted({t for t in targets if not re.match(r"[a-z]+:", t)}):
+    path, _, frag = t.partition("#")
+    dest = os.path.normpath(os.path.join("docs", path))
+    ok(f"{t}: the file is in the tree", os.path.isfile(dest), dest)
+    if frag:
+        slugs = {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-")
+                 for h in re.findall(r"^#{1,6} +(.+?) *$", read(dest), re.M)}
+        ok(f"{t}: the heading is there", frag in slugs, sorted(slugs))
 
 print("== the README's foot")
 readme = read("README.md")

@@ -1,5 +1,12 @@
 # imagegen changelog
 
+## 0.3.1 (2027-01-01)
+
+- **Update if you open projects other people wrote.** Until now, a Python file in the open project could run by itself when imagegen checked its setup at the start of a session or installed Pillow. With an unusual PYTHONPATH, that also held for editing an image or making a kit. imagegen no longer runs Python from the open project. Every earlier release has this fault.
+- **Quote marks in a prompt are safe.** An apostrophe in a prompt could cut it short, and text after it could run as a command on your computer. Prompts now go to Codex from a file.
+- **The README's pictures and the "Logo made with imagegen" tile no longer load from GitHub,** where they failed now and then. A tile you have already pasted keeps working.
+- **The tile's page links back to imagegen,** with how to install it and its gallery.
+
 ## 0.3.0 (2026-11-27)
 
 - **`/imagegen:kit <style>` makes a repo's brand set in one style.** It writes a 1024x1024 logo, 48 px and 32 px favicons, a 1280x640 social card and a 1280x320 README banner to `./brand/`, with a recipe for each generated image, and says whether the logo still reads at 48 px and 32 px, judged by the same rule. A favicon that would come out faint has its mark made lighter or darker, while its background stays as faint as it was, and `favicon-check` judges both favicons as written. `logo.png`, the social card and the banner are unchanged.

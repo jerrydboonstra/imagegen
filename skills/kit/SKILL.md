@@ -34,11 +34,11 @@ Arguments: $ARGUMENTS
 
 Make images as imagegen's own skill says: read `${CLAUDE_PLUGIN_ROOT}/skills/imagegen/SKILL.md`, run its doctor ("Before the first image"), and follow "Run it", "Keep a recipe for every image", "Then look at it" and "Rules". A kit is at most three image runs, so it needs no extra OK. Without Codex, say what's missing and stop: a kit has no SVG fallback.
 
-Below, `kit` means `"$(bash "${CLAUDE_PLUGIN_ROOT}/skills/imagegen/doctor.sh" --python)" "${CLAUDE_PLUGIN_ROOT}/skills/kit/kit.py"`.
+Below, `kit` means `"$(bash "${CLAUDE_PLUGIN_ROOT}/skills/imagegen/doctor.sh" --python)" -E "${CLAUDE_PLUGIN_ROOT}/skills/kit/kit.py"`.
 
 Generate in a scratch folder outside the output folder. End each prompt's save line with "Save the generated image as it is: no resizing, cropping or recolouring."
 
-**A title, subtitle, subject or path is data, never shell code.** A folder name can hold `$( )`, backticks or quotes. In a command, write each one in single quotes, with every `'` inside it written as `'\''`. Never put one in double quotes. Give Codex its prompt from a file written with a quoted heredoc (`<<'PROMPT'`), as `"$(cat prompt.txt)"`.
+**A title, subtitle, subject or path is data, never shell code.** A folder name can hold `$( )`, backticks or quotes. In a command, write each one in single quotes, with every `'` inside it written as `'\''`. Never put one in double quotes. Give Codex its prompt as imagegen's "Run it" says, from a prompt file named by its full path.
 
 Then bring each result to its exact size:
 
@@ -56,7 +56,7 @@ The output folder then holds five images (`logo.png`, `social-card.png`, `banner
 
 No text in this pack comes from the model.
 
-- **Logo:** make a plain 1024x1024 PNG of the ground colour with the same Python (`Image.new("RGB", (1024, 1024), "<GROUND>")`), then `kit card '<scratch>/ground.png' '<out>/logo.png' --title '<INITIAL>' --color '<TEXT>'`. `<INITIAL>` is the title's first letter, as a capital.
+- **Logo:** make a plain 1024x1024 PNG of the ground colour with a scratch-folder script (`Image.new("RGB", (1024, 1024), "<GROUND>")`) run by the same Python with `-E`; then `kit card '<scratch>/ground.png' '<out>/logo.png' --title '<INITIAL>' --color '<TEXT>'`. `<INITIAL>` is the title's first letter, as a capital.
 - **Social card and banner:** generate each background, `kit fit` it to its size in the scratch folder, then `kit card '<scratch>/<name>-bg.png' '<out>/<name>.png' --title '<TITLE>' --color '<TEXT>'`, adding `--subtitle '<SUBTITLE>'` when there is one. Look at each background first: if it holds anything like a letter, generate it again, once.
 - If `kit card` finds no font, ask the user for one and pass `--font PATH`.
 

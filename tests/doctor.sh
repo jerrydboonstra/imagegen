@@ -13,7 +13,7 @@ pass=0 fail=0
 ok()  { pass=$((pass + 1)); echo "  ok    $*"; }
 bad() { fail=$((fail + 1)); echo "  FAIL  $*"; }
 
-mkdir -p "$t/sys" "$t/home"
+home=$t/home; mkdir -p "$t/sys" "$home"
 for c in bash sed grep head cat mkdir mktemp rm sleep tr dirname uname touch timeout gtimeout; do
   p=$(command -v "$c" 2>/dev/null) && [ -x "$p" ] && ln -s "$p" "$t/sys/$c"
 done
@@ -44,7 +44,7 @@ run loggedout "$D"
 echo "== 3: no Pillow, then Pillow"
 newpath nopil; fake nopil codex 'exit 0'; fake nopil magick 'exit 0'; fake nopil python3 'exit 1'
 run nopil "$D"
-[ "$rc" = 1 ] && grep -q "FAIL.*pillow.*box mode won't run.*python3 -m venv .*imagegen/venv && .*pip install pillow" <<<"$out" \
+[ "$rc" = 1 ] && grep -q "FAIL.*pillow.*box mode won't run.*python3 -I -m venv .*imagegen/venv && .*python -I -m pip install pillow" <<<"$out" \
   && ok "no Pillow: FAIL with the venv fix, exit 1" || bad "no pillow: exit $rc: $out"
 run nopil "$D" --python
 [ "$rc" = 1 ] && [ -z "$out" ] && ok "--python exits 1 and prints nothing without Pillow" || bad "--python without pillow: exit $rc: $out"
@@ -70,7 +70,7 @@ run nopil "$D" --quick
 [ ! -e "$t/codex-called" ] && ! grep -q codex <<<"$out" && ok "--quick makes no codex call" || bad "--quick called codex: $out"
 fake nopil python3 'exit 1'; printf '#!/bin/sh\necho ran >> %s/pip-ran\n' "$t" > "$t/p-nopil/pip"; chmod +x "$t/p-nopil/pip"
 run nopil "$D" --fix
-[ ! -e "$t/pip-ran" ] && grep -q 'no terminal to ask at; not run: python3 -m venv' <<<"$out" && ok "--fix with no terminal prints the command and runs nothing" || bad "--fix no tty: $out"
+[ ! -e "$t/pip-ran" ] && grep -q 'no terminal to ask at; not run: .*python3 -I -m venv' <<<"$out" && ok "--fix with no terminal prints the command and runs nothing" || bad "--fix no tty: $out"
 run nopil "$D" --bogus; [ "$rc" = 64 ] && ok "bad option: exit 64" || bad "bad option: exit $rc"
 run nopil "$D" --yes;   [ "$rc" = 64 ] && ok "--yes without --fix: exit 64" || bad "--yes alone: exit $rc"
 
@@ -106,6 +106,109 @@ fake lnk codex 'exit 0'; fake lnk magick 'exit 0'
   && ok "the file a link pointed at is unchanged after fake writes" || bad "fake wrote through a link: $(cat "$t/real-tool")"
 [ -f "$t/p-lnk/codex" ] && [ ! -L "$t/p-lnk/codex" ] && [ -f "$t/p-lnk/magick" ] && [ "$(stat -c %h "$t/p-lnk/magick" 2>/dev/null || stat -f %l "$t/p-lnk/magick")" = 1 ] \
   && grep -q 'exit 0' "$t/p-lnk/codex" && ok "a symlinked and a hard-linked destination each become a regular file holding the fake" || bad "destination still a link or not written"
+
+echo "== 7: nothing in the open project runs as Python (a real python3, planted files that leave a marker)"
+REAL=$(cd / && python3 -c 'import sys; print(sys.executable)')
+proj=$t/proj mark=$t/marker
+plant() {  # plant DIR: files with names Python would import, each leaving a marker
+  local f
+  mkdir -p "$1/pip"
+  for f in PIL.py sitecustomize.py venv.py pip/__init__.py pip/__main__.py; do
+    printf 'open(%s, "a").write("%s\\n")\n' "'$mark'" "$f" > "$1/$f"
+  done
+}
+plant "$proj"
+# a python3 that logs its calls and runs the real one
+newpath real; fake real python3 "echo \"\$*\" >> '$t/py-calls'; exec '$REAL' \"\$@\""
+fake real codex 'exit 0'; fake real magick 'exit 0'
+# the hook gives Python 1 second; this stand-in timeout drops the limit, so a slow start can't hide a marker
+fake real timeout 'shift; exec "$@"'
+for pp in unset "" . :/x; do
+  rm -f "$mark" "$t/py-calls"; rm -rf "$home/.cache"
+  if [ "$pp" = unset ]; then set --; else set -- PYTHONPATH="$pp"; fi
+  (cd "$proj" && env -i HOME="$t/home" PATH="$t/p-real" CLAUDE_PLUGIN_ROOT="$here" "$@" /bin/bash "$H" >/dev/null 2>&1 </dev/null)
+  [ ! -e "$mark" ] && [ -s "$t/py-calls" ] && ok "hook, PYTHONPATH '$pp': Python ran, no planted file did" \
+    || bad "hook, PYTHONPATH '$pp': planted: $(tr '\n' ' ' < "$mark" 2>/dev/null), python calls: $(wc -l < "$t/py-calls" 2>/dev/null)"
+done
+
+# the doctor's Pillow fix, from its own FAIL line. A python3 that has no Pillow; pip is kept off every index.
+# Run with the python3 on PATH and with the system's, each where it can make a venv: 3.9's ensurepip starts a child Python
+# that -I does not cover.
+for f in re.py runpy.py; do printf 'open(%s, "a").write("%s\\n")\n' "'$mark'" "$f" > "$proj/$f"; done
+# Debian and Ubuntu leave venv's pip out until python3-venv is installed, so either one may be skipped.
+can_venv() { (cd / && "$1" -I -m venv "$t/$2" >/dev/null 2>&1); }
+pythons=()
+if can_venv "$REAL" real-venv; then pythons+=("$REAL"); else echo "  skip  $REAL can't make a venv here: the fix is not checked with it"; fi
+sys_py=$(cd / && /usr/bin/python3 -I -c 'import sys; print(sys.executable)' 2>/dev/null)
+if [ "$sys_py" != "$REAL" ]; then
+  if [ -n "$sys_py" ] && can_venv "$sys_py" sys-venv; then pythons+=("$sys_py")
+  else echo "  skip  /usr/bin/python3 is missing or can't make a venv here: the fix is not checked with it"; fi
+fi
+# the checks after the loop use this PATH too, so it is there even when both are skipped
+newpath fix; fake fix codex 'exit 0'; fake fix magick 'exit 0'; fake fix python3 'exit 1'
+for py in ${pythons[@]+"${pythons[@]}"}; do
+  newpath fix; fake fix codex 'exit 0'; fake fix magick 'exit 0'
+  fake fix python3 "case \"\$*\" in *'import PIL'*|*composite.py\\ --help) exit 1 ;; esac; exec '$py' \"\$@\""
+  rm -rf "$home/.local"
+  run fix "$D"
+  cmd=$(sed -n 's/^FAIL .*pillow.*| fix: //p' <<<"$out")
+  for pp in unset :/x . "$proj"; do
+    rm -rf "$home/.local"; rm -f "$mark"
+    if [ "$pp" = unset ]; then set --; else set -- PYTHONPATH="$pp"; fi
+    got=$(cd "$proj" && env -i HOME="$t/home" PATH="$t/p-fix" "$@" PIP_NO_INDEX=1 PIP_CONFIG_FILE=/dev/null \
+      PIP_DISABLE_PIP_VERSION_CHECK=1 /bin/bash -c "$cmd"'; echo "after:$PWD:${PYTHONPATH-}"' 2>&1 </dev/null)
+    say="$py, PYTHONPATH ${pp/#$proj/the project}"
+    [ -n "$cmd" ] && [ ! -e "$mark" ] && ok "the Pillow fix runs no planted file ($say)" \
+      || bad "fix, $say: planted: $(tr '\n' ' ' < "$mark" 2>/dev/null)"
+    grep -q 'No matching distribution found for pillow' <<<"$got" && ok "the fix reached pip, which found no index ($say)" \
+      || bad "pip step did not run, $say: $(tail -n 3 <<<"$got")"
+    after="after:$proj:$pp"; [ "$pp" != unset ] || after="after:$proj:"
+    grep -qxF "$after" <<<"$got" && ok "a shell that runs the fix keeps its folder and PYTHONPATH ($say)" \
+      || bad "the fix changed the shell, $say: $(grep '^after:' <<<"$got")"
+  done
+done
+rm -f "$proj/re.py" "$proj/runpy.py"
+rm -rf "$t/home/.local"
+
+# a python3 found through a relative PATH entry is a file in the project
+for entry in bin . ""; do
+  dir=$proj; [ "$entry" != bin ] || dir=$proj/bin
+  mkdir -p "$dir"; printf '#!/bin/sh\necho relative >> %s\n' "'$mark'" > "$dir/python3"; chmod +x "$dir/python3"
+  newpath rel; fake rel codex 'exit 0'; fake rel magick 'exit 0'
+  rm -f "$mark"
+  rel() { out=$(cd "$proj" && env -i HOME="$t/home" PATH="$entry:$t/$1" /bin/bash "$D" "${@:2}" 2>&1 </dev/null); rc=$?; }
+  rel p-rel --python
+  [ "$rc" = 1 ] && [ -z "$out" ] && [ ! -e "$mark" ] && ok "PATH entry '$entry': --python doesn't run that python3" \
+    || bad "PATH entry '$entry': --python: exit $rc, ran: $(cat "$mark" 2>/dev/null), printed: $out"
+  rel p-rel --fix --yes
+  [ ! -e "$mark" ] && ! grep -q -- '-m venv' <<<"$out" && ok "PATH entry '$entry': no runnable Python fix, and --fix --yes runs nothing" \
+    || bad "PATH entry '$entry': fix ran: $(cat "$mark" 2>/dev/null): $out"
+  rm -f "$mark"; rel p-fix
+  grep -q "fix: .*$t/p-fix/python3 .*-m venv" <<<"$out" && [ ! -e "$mark" ] && ok "PATH entry '$entry': the fix names the next python3 by its full path" \
+    || bad "PATH entry '$entry': fix line: $out"
+  rm -f "$mark"; rel p-good --python
+  [ "$rc" = 0 ] && [ "$out" = "$t/p-good/python3" ] && [ ! -e "$mark" ] && ok "PATH entry '$entry': --python takes the next python3 by its full path" \
+    || bad "PATH entry '$entry': --python with a full-path python3 later: exit $rc, ran: $(cat "$mark" 2>/dev/null), printed: $out"
+  rm -f "$dir/python3"
+done
+rm -rf "$t/home/.local"
+
+# kept: Pillow installed for the user only, or only in the doctor's venv
+newpath useronly; fake useronly python3 'for a; do case $a in -I|-s) exit 1 ;; esac; done; exit 0'
+run useronly "$D" --python
+[ "$rc" = 0 ] && [ "$out" = "$t/p-useronly/python3" ] && ok "a Python with Pillow for the user only is still found" || bad "user-only Pillow: exit $rc: $out"
+newpath venvonly; fake venvonly python3 'exit 1'
+mkdir -p "$t/home/.local/share/imagegen/venv/bin"; printf '#!/bin/sh\nexit 0\n' > "$t/home/.local/share/imagegen/venv/bin/python"
+chmod +x "$t/home/.local/share/imagegen/venv/bin/python"
+run venvonly "$D" --python
+[ "$rc" = 0 ] && [ "$out" = "$home/.local/share/imagegen/venv/bin/python" ] && ok "Pillow only in the doctor's venv is still found" || bad "venv-only Pillow: exit $rc: $out"
+rm -rf "$t/home/.local"
+
+# the doctor run by a relative path, with CDPATH naming a folder that also holds skills/imagegen
+newpath cdp; fake cdp python3 'for a; do case $a in *composite.py) [ -f "$a" ] || exit 1 ;; esac; done; exit 0'
+mkdir -p "$t/cdpath/skills/imagegen"
+out=$(cd "$here" && env -i HOME="$t/home" PATH="$t/p-cdp" CDPATH="$t/cdpath" /bin/bash skills/imagegen/doctor.sh --python 2>&1 </dev/null); rc=$?
+[ "$rc" = 0 ] && [ "$out" = "$t/p-cdp/python3" ] && ok "CDPATH set and a relative path to the doctor: Pillow is still found" || bad "CDPATH: exit $rc: $out"
 
 echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]
