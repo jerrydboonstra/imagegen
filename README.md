@@ -81,7 +81,7 @@ Box mode works around that in three steps:
 Claude runs `composite.py` for you. To run it by hand, you need the plugin's files: the installed copy in `~/.claude/plugins/cache/imagegen/imagegen/<version>/` has them, and so does a clone of this repo. From either folder:
 
 ```bash
-python3 skills/imagegen/composite.py original.png edit.png result.png --box=X,Y,W,H
+python3 -E skills/imagegen/composite.py original.png edit.png result.png --box=X,Y,W,H
 ```
 
 Everything outside the box is the original's, pixel for pixel, when you save as PNG or WebP. An offline test checks it with synthetic images, for 8-bit RGB and RGBA originals, saved as PNG and as lossless WebP (`tests/box-guarantee.sh`). JPEG is lossy, so it can't stay exact, and `composite.py` warns you.

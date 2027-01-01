@@ -11,8 +11,10 @@ jobs:
     if: github.repository == 'jerrydboonstra/imagegen'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false  # nothing after the checkout uses this job's token
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
@@ -20,6 +22,8 @@ jobs:
       - run: bash tests/box-guarantee.sh
       - run: bash tests/box-guarantee-nopillow.sh
       - run: bash tests/doctor.sh
+      - run: bash tests/command-forms.sh
       - run: bash tests/kit.sh
       - run: bash tests/gallery.sh
+      - run: bash tests/favicon-wording.sh
       - run: bash tests/unit-built-with.sh

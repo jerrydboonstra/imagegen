@@ -54,14 +54,22 @@ if [ "$os" = Darwin ]; then
 else
   codex_fix='npm i -g @openai/codex'; magick_fix='sudo apt-get install imagemagick'
 fi
-venv_fix="python3 -m venv $VENV && $VENV/bin/pip install pillow"
+# Nothing in the open project may run as Python: a python3 is used only by its full path (a relative PATH entry names a
+# file in the project), -E and -I ignore PYTHONPATH, and the Pillow check runs the plugin's own composite.py. The fix
+# also leaves the folder and drops PYTHONPATH, since venv can start a further Python that -I does not cover (3.9).
+py3=
+while IFS= read -r c; do case $c in /*) py3=$c; break ;; esac; done < <(type -aP python3 2>/dev/null)
+venv_fix="(cd / && unset PYTHONPATH && $(printf %q "$py3") -I -m venv $VENV && $VENV/bin/python -I -m pip install pillow)"
 
-# the Python that has Pillow: python3 on PATH first, then the venv doctor.sh --fix makes
+# the Python that has Pillow: python3 on PATH first, then the venv doctor.sh --fix makes. -E and not -I here: -I would
+# hide a Pillow installed for the user only.
 find_python() {
-  local c
-  for c in "$(command -v python3 2>/dev/null)" "$VENV/bin/python"; do
-    [ -n "$c" ] && [ -x "$c" ] || continue
-    run_t "$PT" "$c" -c 'import PIL' && { printf '%s\n' "$c"; return 0; }
+  local c dir
+  dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || return 1
+  for c in "$py3" "$VENV/bin/python"; do
+    case $c in /*) ;; *) continue ;; esac
+    [ -x "$c" ] || continue
+    run_t "$PT" "$c" -E "$dir/composite.py" --help && { printf '%s\n' "$c"; return 0; }
   done
   return 1
 }
@@ -102,8 +110,12 @@ check_pillow() {
   if py=$(find_python); then
     line ok "pillow: composite.py runs under $py"
   else
-    line FAIL "pillow: no Python imports PIL, so box mode won't run | fix: $venv_fix"
-    command -v python3 >/dev/null 2>&1 && fixes+=("$venv_fix")
+    if [ -n "$py3" ]; then
+      line FAIL "pillow: no Python imports PIL, so box mode won't run | fix: $venv_fix"
+      fixes+=("$venv_fix")
+    else
+      line FAIL "pillow: no Python imports PIL, so box mode won't run | fix: put Python 3 on PATH by a full path, then run this again"
+    fi
     rc=1; notes="$notes pillow missing;"
   fi
 }
